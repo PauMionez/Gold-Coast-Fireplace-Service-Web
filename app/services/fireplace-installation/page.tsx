@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Fireplace & Wood Heater Installation",
   description:
     "Fireplace and wood heater installation on the Gold Coast. Supply and install or install-only, sized and fitted correctly the first time.",
-  alternates: { canonical: "/services/fireplace-installation" },
+  alternates: { canonical: "/services/fireplace-installation/" },
 };
 
 export default function FireplaceInstallationPage() {

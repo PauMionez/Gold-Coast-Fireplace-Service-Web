@@ -1,21 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    /*
-     * AVIF first, WebP as the fallback. The optimiser picks whichever the
-     * requesting browser accepts, so visitors get the smallest encoding their
-     * browser can decode rather than the raw JPEG in /public.
-     */
-    formats: ["image/avif", "image/webp"],
-    /*
-     * Next 16 requires qualities to be allowlisted. 75 is the default used by
-     * foreground photos; 50 is for the page hero backgrounds, which sit under
-     * an 85% navy wash where the extra detail is invisible but the bytes are
-     * not — a full-bleed background requests the widest candidate available.
-     */
-    qualities: [50, 75],
-  },
+  /**
+   * cPanel (Apache) has no Node.js runtime to serve a normal Next.js build,
+   * so `npm run build` emits a plain static `out/` folder instead — the
+   * contents of that folder get uploaded to `public_html`. Safe here because
+   * the site has no API routes, no middleware, and the contact form is a
+   * `mailto:` link, so nothing on this site needs a server.
+   */
+  output: "export",
+
+  // next/image's optimizer needs a server — required alongside output:"export".
+  // Images are served as their original file; the AVIF/WebP negotiation and
+  // per-request quality/width variants this project used before only apply
+  // when Next itself is running the optimizer, so they're dropped here.
+  images: { unoptimized: true },
+
+  // Emits /about/index.html rather than /about.html, so Apache serves it at
+  // /about/ — matching the old WordPress site's URL structure, and matching
+  // the sister Brisbane site's export.
+  trailingSlash: true,
 };
 
 export default nextConfig;

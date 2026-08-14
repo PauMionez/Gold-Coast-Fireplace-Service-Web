@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Chimney Sweep FAQ",
   description:
     "Answers to the questions we get asked most: what a chimney sweep involves, how long it takes, how often to clean, and whether you need to be home.",
-  alternates: { canonical: "/faq" },
+  alternates: { canonical: "/faq/" },
 };
 
 export default function FaqPage() {

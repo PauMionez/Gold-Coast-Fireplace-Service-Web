@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Chimney Cleaning & Sweeping",
   description:
     "Gold Coast chimney sweeping and flue cleaning. Creosote and debris cleared, repairs, safety checks and flue work — domestic and commercial.",
-  alternates: { canonical: "/services/chimney-cleaning" },
+  alternates: { canonical: "/services/chimney-cleaning/" },
 };
 
 const beyondTheSweep: {

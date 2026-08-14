@@ -67,7 +67,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: `/service-areas/${page.slug}` },
+    alternates: { canonical: `/service-areas/${page.slug}/` },
     // A page-level `openGraph`/`twitter` object replaces the layout's whole
     // object rather than merging into it, so the shared image is spread back
     // in here — otherwise every one of these 200-odd pages would share the
@@ -112,7 +112,7 @@ export default async function AreaPage({
         data={areaJsonLd({
           page,
           description,
-          path: `/service-areas/${page.slug}`,
+          path: `/service-areas/${page.slug}/`,
         })}
       />
       <AreaHero page={page} heading={bespoke?.heading} />
