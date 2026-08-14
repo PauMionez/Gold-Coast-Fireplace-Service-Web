@@ -15,7 +15,13 @@ RewriteEngine On
 Redirect 301 /gold-coast-chimney-cleaning/ /services/chimney-cleaning/
 Redirect 301 /gold-coast-fireplace-installation/ /services/fireplace-installation/
 Redirect 301 /gold-coast-questions-answers/ /faq/
-Redirect 301 /gallery/ /
+
+# `Redirect` (mod_alias) matches by PATH PREFIX, not exact path — a plain
+# `Redirect 301 /gallery/ /` would also catch every image this site serves
+# from /gallery/*.jpg, sending them to a URL that doesn't exist. The new site
+# reuses "/gallery/" as its image folder, so this one has to be anchored to
+# match only the bare old WordPress page URL and nothing nested under it.
+RedirectMatch 301 ^/gallery/?$ /
 
 # /about/ and /contact/ keep the same URL on the new site, so they need no
 # redirect. Everything else 404s normally, which is correct.
