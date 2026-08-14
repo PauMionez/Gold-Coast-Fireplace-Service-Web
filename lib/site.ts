@@ -24,6 +24,25 @@ export const business = {
   jobsCompleted: 5000,
 } as const;
 
+/**
+ * Canonical origin for the live site. Used for `metadataBase`, the sitemap,
+ * robots.txt and every JSON-LD block, so the domain only ever lives here.
+ */
+export const siteUrl = "https://www.goldcoastfireplaceservices.com.au";
+
+/**
+ * The one social-share image the site has. Next.js metadata is shallow-merged
+ * per key — a page that sets its own `openGraph` replaces the layout's whole
+ * object, `images` included — so any page overriding `openGraph` or `twitter`
+ * must spread this back in, or the share card silently loses its image.
+ */
+export const defaultOgImage = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: business.name,
+};
+
 /** Full-bleed fireplace photo behind the home page hero. */
 export const heroFireplace = {
   src: "/hero-fireplace.jpg",

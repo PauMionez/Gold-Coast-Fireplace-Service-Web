@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Contact Us",
   description:
     "Get a no-obligation quote for chimney cleaning, fireplace installation or pizza oven cleaning on the Gold Coast. Call 0421 833 506, Mon–Fri 7am–5pm.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

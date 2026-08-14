@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -23,6 +24,12 @@ import {
   PhoneIcon,
   ServiceIconGlyph,
 } from "@/components/icons";
+
+// Title and description are intentionally omitted — they fall back to the
+// layout's default metadata, which already describes the homepage.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   return (

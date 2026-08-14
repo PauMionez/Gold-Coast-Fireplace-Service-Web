@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: "Service Areas",
   description:
     "Chimney cleaning and fireplace services across the Gold Coast, Hinterland, Tweed, Logan, Beenleigh and the Scenic Rim. Mobile service — we come to you.",
+  alternates: { canonical: "/service-areas" },
 };
 
 export default function ServiceAreasPage() {

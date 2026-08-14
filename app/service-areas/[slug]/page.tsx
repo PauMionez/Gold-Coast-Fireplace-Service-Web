@@ -9,6 +9,7 @@ import {
   areaPages,
   business,
   commonProblems,
+  defaultOgImage,
   fillArea,
   findAreaPage,
   services,
@@ -16,9 +17,11 @@ import {
   type AreaPage,
 } from "@/lib/site";
 import { findSuburbCopy } from "@/lib/suburb-descriptions";
+import { areaJsonLd } from "@/lib/structured-data";
 import { Button, Section, SectionHeading, Wave } from "@/components/ui";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal } from "@/components/reveal";
+import { JsonLd } from "@/components/json-ld";
 import { PhoneIcon, PinIcon, ServiceIconGlyph } from "@/components/icons";
 
 /** Pre-render a page for every region and every suburb. */
@@ -26,13 +29,12 @@ export function generateStaticParams() {
   return areaPages.map((page) => ({ slug: page.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/service-areas/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const page = findAreaPage(slug);
-  if (!page) return {};
-
+/**
+ * Title and description for an area page. Shared by `generateMetadata` (the
+ * <title>/<meta> tags) and the JSON-LD block rendered in the page body, so the
+ * two can never drift apart and describe the page differently.
+ */
+function areaSeo(page: AreaPage) {
   const isRegion = page.kind === "region";
   const bespoke = isRegion ? undefined : findSuburbCopy(page.name);
 
@@ -50,10 +52,33 @@ export async function generateMetadata({
       ? `Professional chimney cleaning, repairs and fireplace installation across ${page.name}. Flat-rate pricing, ${business.hours}.`
       : `Chimney sweeping, repairs, safety checks and fireplace installation in ${page.name}, ${page.area.state}. Call ${business.phone} for a no-obligation quote.`;
 
+  return { title, description, bespoke };
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/service-areas/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const page = findAreaPage(slug);
+  if (!page) return {};
+
+  const { title, description } = areaSeo(page);
+
   return {
     title,
     description,
     alternates: { canonical: `/service-areas/${page.slug}` },
+    // A page-level `openGraph`/`twitter` object replaces the layout's whole
+    // object rather than merging into it, so the shared image is spread back
+    // in here — otherwise every one of these 200-odd pages would share the
+    // homepage's OG title but silently lose its image.
+    openGraph: { title, description, images: [defaultOgImage] },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [defaultOgImage.url],
+    },
   };
 }
 
@@ -72,7 +97,7 @@ export default async function AreaPage({
    * is why most of the 200-odd pages still read the same — that is intended,
    * and the file is meant to grow.
    */
-  const bespoke = isRegion ? undefined : findSuburbCopy(page.name);
+  const { description, bespoke } = areaSeo(page);
   const paragraphs = bespoke
     ? bespoke.intro
     : [
@@ -83,6 +108,13 @@ export default async function AreaPage({
 
   return (
     <>
+      <JsonLd
+        data={areaJsonLd({
+          page,
+          description,
+          path: `/service-areas/${page.slug}`,
+        })}
+      />
       <AreaHero page={page} heading={bespoke?.heading} />
 
       {/* A local sweep, without the wait */}

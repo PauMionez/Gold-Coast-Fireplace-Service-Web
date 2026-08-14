@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "About Our Chimney Sweeps",
   description:
     "Over 20 years servicing fireplaces and chimneys on the Gold Coast. Punctual, efficient and perfectly clean — every time.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
