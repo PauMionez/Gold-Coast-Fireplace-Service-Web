@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Gold Coast Fireplace Services — coastal classic, light theme only.
+   Sand neutrals + deep sea teal, with a warm ember accent for the fire.
+   ========================================================================== */
+
+@theme {
+  /* Sand — warm neutrals for page and surfaces */
+  --color-sand-50: #fdfbf7;
+  --color-sand-100: #f8f3ea;
+  --color-sand-200: #f1e8d9;
+  --color-sand-300: #e4d6bf;
+  --color-sand-400: #cdb996;
+
+  /* Sea — deep coastal teal for headings, nav and accent bands */
+  --color-sea-50: #f0f8f9;
+  --color-sea-100: #d8eef1;
+  --color-sea-200: #b1dce3;
+  --color-sea-300: #7dc1cd;
+  --color-sea-400: #489fb0;
+  --color-sea-500: #2e8299;
+  --color-sea-600: #24687f;
+  --color-sea-700: #1d5366;
+  --color-sea-800: #163f4f;
+  --color-sea-900: #0f2c38;
+
+  /* Ember — the fireplace warmth, used sparingly for calls to action */
+  --color-ember-50: #fdf5ef;
+  --color-ember-100: #fae6d7;
+  --color-ember-200: #f2c9a9;
+  --color-ember-300: #e6a271;
+  --color-ember-400: #d9803f;
+  --color-ember-500: #c4622d;
+  --color-ember-600: #a44e22;
+
+  --color-ink: #1e2a33;
+  --color-ink-soft: #4d5f6d;
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  --shadow-soft:
+    0 1px 2px rgb(15 44 56 / 0.04), 0 8px 24px -10px rgb(15 44 56 / 0.1);
+  --shadow-lift:
+    0 2px 4px rgb(15 44 56 / 0.05), 0 20px 44px -18px rgb(15 44 56 / 0.2);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-sea-900);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-sea-200);
+    color: var(--color-sea-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sea-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Small-caps section label, as used throughout the reference site */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-sea-500);
+  }
+
+  .eyebrow-light {
+    color: var(--color-sea-200);
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Thin decorative rule with a diamond centre — the "classic" detail */
+  .rule-classic {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--color-sand-400);
+  }
+
+  .rule-classic::before,
+  .rule-classic::after {
+    content: "";
+    height: 1px;
+    flex: 1 1 0%;
+    background: currentColor;
+  }
+}
+
+/* ==========================================================================
+   Motion.
+
+   Two rules hold everywhere below:
+   1. Nothing is hidden unless JavaScript is running. The `.js` class is set by
+      an inline script in the root layout, so a crawler or a JS-less visitor
+      sees fully rendered content rather than blank space.
+   2. Every animation is opt-in via `prefers-reduced-motion: no-preference`.
+      Under `reduce` the page renders in its final state, motionless.
+   ========================================================================== */
+
+@layer components {
+  /* ---------------------------------------------------- Scroll-in reveals */
+
+  /*
+   * Elements start displaced only when JS can restore them. `--reveal-delay`
+   * is set inline to stagger grids and lists.
+   */
+  .js .reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y, 1.5rem), 0)
+      scale(var(--reveal-scale, 1));
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .js .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
+  }
+
+  /* Variants — set the custom properties the base rule reads */
+  .reveal-fade {
+    --reveal-y: 0rem;
+  }
+
+  .reveal-rise {
+    --reveal-y: 2.25rem;
+  }
+
+  .reveal-pop {
+    --reveal-y: 1rem;
+    --reveal-scale: 0.96;
+  }
+
+  /* ------------------------------------------------------- Photo behaviour */
+
+  /*
+   * Hover treatment for a job photo. Deliberately NOT a zoom: these are
+   * side-by-side before/after composites, and scaling the image inside its box
+   * would clip the edges. Instead the whole card scales as a unit — the frame
+   * and photo grow together, so the full frame stays visible — with a small
+   * lift in contrast and warmth.
+   */
+  .photo-card {
+    transition:
+      transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .photo-card:hover {
+    transform: scale(1.018);
+  }
+
+  .photo-card img {
+    transition:
+      filter 0.5s ease,
+      opacity 0.5s ease;
+  }
+
+  .photo-card:hover img {
+    filter: saturate(1.08) contrast(1.04) brightness(1.02);
+  }
+
+  /* ------------------------------------------------- Underline sweep (nav) */
+
+  .link-sweep {
+    position: relative;
+  }
+
+  .link-sweep::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: 0.3rem;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .link-sweep:hover::after,
+  .link-sweep[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Final state, no transition — overrides the reveal rules above */
+  .js .reveal,
+  .js .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .link-sweep::after {
+    transition: none;
+  }
+
+  .photo-card,
+  .photo-card img {
+    transition: none;
+  }
+
+  .photo-card:hover {
+    transform: none;
+  }
+
+  /* Photos render whole, with no wipe */
+  .reveal[data-visible="true"] .photo-unveil {
+    animation: none;
+    clip-path: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ------------------------------------------------------ Ambient keyframes */
+
+  /* Hero photo floating, very slowly */
+  @keyframes float-soft {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+
+  /* Section-divider waves easing sideways */
+  @keyframes wave-drift {
+    0%,
+    100% {
+      transform: translate3d(-1.5%, 0, 0);
+    }
+    50% {
+      transform: translate3d(1.5%, 0, 0);
+    }
+  }
+
+  /*
+   * Photo unveil. The frame wipes open from the bottom and the image settles
+   * back from a slight lift, so a job photo arrives rather than blinks in.
+   *
+   * The end state is the untouched full frame, and the animation only exists
+   * while the parent carries data-visible="true" — so a photo that is never
+   * observed simply renders whole. `both` holds the opening frame during the
+   * delay, which is hidden anyway by the parent's own fade.
+   */
+  @keyframes photo-unveil {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translate3d(0, -1.25rem, 0) scale(1.02);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .reveal[data-visible="true"] .photo-unveil {
+    animation: photo-unveil 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-delay: var(--unveil-delay, 0ms);
+  }
+
+  /* --------------------------------------------------------- Applied hooks */
+
+  .anim-float {
+    animation: float-soft 11s ease-in-out infinite;
+  }
+
+  .anim-wave {
+    animation: wave-drift 14s ease-in-out infinite;
+  }
+
+  /*
+   * Hero entrance. Pure CSS so it plays on first paint rather than waiting for
+   * hydration — an IntersectionObserver reveal would blank the top of the page
+   * until the JS lands. Direct children cascade in.
+   */
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.25rem, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hero-in > * {
+    animation: hero-in 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .hero-in > *:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+  .hero-in > *:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .hero-in > *:nth-child(3) {
+    animation-delay: 0.23s;
+  }
+  .hero-in > *:nth-child(4) {
+    animation-delay: 0.32s;
+  }
+  .hero-in > *:nth-child(5) {
+    animation-delay: 0.41s;
+  }
+  .hero-in > *:nth-child(6) {
+    animation-delay: 0.5s;
+  }
+}
