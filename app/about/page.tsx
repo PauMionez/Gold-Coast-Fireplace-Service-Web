@@ -18,7 +18,7 @@ export default function AboutPage() {
         eyebrow="About us"
         title="Read more about us and our chimney work"
         intro="Punctual, efficient, and perfectly clean — every time."
-        photo={galleryPhoto("/gallery/freestanding-heater-repainted.jpg")}
+        photo={galleryPhoto("/gallery/heritage-tiled-fireplace.jpg")}
       />
 
       {/* Our story */}

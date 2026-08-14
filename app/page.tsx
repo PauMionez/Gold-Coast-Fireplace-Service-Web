@@ -5,8 +5,8 @@ import {
   business,
   emailHref,
   gallery,
-  galleryPhoto,
   heroBlurDataURL,
+  heroFireplace,
   serviceAreas,
   services,
   testimonials,
@@ -43,13 +43,6 @@ export default function HomePage() {
 
 /* -------------------------------------------------------------------- Hero */
 
-/**
- * Fireplace shot used behind the home page hero. The full frame is used rather
- * than one half of the before/after: the seam is invisible under the wash, and
- * the full 1920px frame stays sharp where a 960px half would be upscaled.
- */
-const heroBackground = galleryPhoto("/gallery/heritage-tiled-fireplace.jpg");
-
 function Hero() {
   return (
     <section className="relative overflow-hidden bg-sea-900">
@@ -59,7 +52,7 @@ function Hero() {
         the darkest part of the frame and the fireplace reads on the right.
       */}
       <Image
-        src={heroBackground.src}
+        src={heroFireplace.src}
         alt=""
         aria-hidden="true"
         fill
@@ -67,12 +60,18 @@ function Hero() {
         sizes="100vw"
         quality={50}
         placeholder="blur"
-        blurDataURL={heroBackground.blurDataURL}
+        blurDataURL={heroFireplace.blurDataURL}
         className="object-cover"
       />
+      {/*
+        Lighter on the right than the inner-page heroes. This photo is a warm
+        lit fire, and the heavier 95/85/70 wash used elsewhere flattened it to
+        cold grey — this keeps the firelight while staying dark enough on the
+        left, where the copy sits, to hold contrast.
+      */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-sea-900/95 via-sea-900/85 to-sea-900/70"
+        className="absolute inset-0 bg-gradient-to-r from-sea-900/92 via-sea-900/75 to-sea-900/45"
       />
       <div
         aria-hidden="true"

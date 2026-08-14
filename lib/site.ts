@@ -28,6 +28,15 @@ export const business = {
 export const heroBlurDataURL =
   "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaACdACIJ56/3soTYWqAA/cznpXt2Sa9hIEc85CSeTEwDd23q1Tk/txPtEENuhN3rp/uqSyNiRc2oH+NesWsoqgWofCmB2SgIN5YX7SEx450AAAA=";
 
+/** Full-bleed fireplace photo behind the home page hero. */
+export const heroFireplace = {
+  src: "/hero-fireplace.jpg",
+  width: 1200,
+  height: 800,
+  blurDataURL:
+    "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABQBACdASoUAA0APwFqrE6rJiQiMAgBYCAJZgCdMoR3ACIEHzVjcpa2YUYAAP7ln0k1o5DEA9WLKVGaimGgKhBIxHtb7mZ+MUa9njrc+kwGsqoi9QBWpk+sioBq0BSTE7Dmj/GS+sBFsph2lbwjQgAA",
+};
+
 export const emailHref = `mailto:${business.email}`;
 
 export const nav = [
@@ -339,6 +348,8 @@ const serviceAreaSeed: ServiceAreaSeed[] = [
     suburbs: [
       "Coomera",
       "Upper Coomera",
+      "Pimpama",
+      "South Stradbroke",
       "Oxenford",
       "Helensvale",
       "Hope Island",
@@ -429,6 +440,7 @@ const serviceAreaSeed: ServiceAreaSeed[] = [
     suburbs: [
       "Mudgeeraba",
       "Bonogin",
+      "Neranwood",
       "Tallai",
       "Worongary",
       "Gilston",
@@ -636,3 +648,22 @@ export const totalSuburbs = serviceAreas.reduce(
   (sum, area) => sum + area.suburbs.length,
   0,
 );
+
+/**
+ * Google Maps query for an area page — shared by the embedded map and the
+ * "Get directions" link so they always point at the same place. Uses Maps'
+ * public URL endpoints rather than the JS/Embed API, so no API key is needed.
+ */
+export function areaMapQuery(page: AreaPage): string {
+  return page.kind === "region"
+    ? `${page.name}, ${page.area.stateLong}, Australia`
+    : `${page.name}, ${page.area.state}, Australia`;
+}
+
+export function areaMapEmbedSrc(page: AreaPage): string {
+  return `https://www.google.com/maps?q=${encodeURIComponent(areaMapQuery(page))}&output=embed`;
+}
+
+export function areaMapDirectionsHref(page: AreaPage): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(areaMapQuery(page))}`;
+}

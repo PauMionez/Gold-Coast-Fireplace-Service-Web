@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   areaCopy,
+  areaMapDirectionsHref,
+  areaMapEmbedSrc,
+  areaMapQuery,
   areaPages,
   business,
   commonProblems,
@@ -12,10 +15,11 @@ import {
   suburbHref,
   type AreaPage,
 } from "@/lib/site";
+import { findSuburbCopy } from "@/lib/suburb-descriptions";
 import { Button, Section, SectionHeading, Wave } from "@/components/ui";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal } from "@/components/reveal";
-import { PhoneIcon, ServiceIconGlyph } from "@/components/icons";
+import { PhoneIcon, PinIcon, ServiceIconGlyph } from "@/components/icons";
 
 /** Pre-render a page for every region and every suburb. */
 export function generateStaticParams() {
@@ -30,15 +34,25 @@ export async function generateMetadata({
   if (!page) return {};
 
   const isRegion = page.kind === "region";
-  const title = isRegion
-    ? `Chimney Cleaning in ${page.name}`
-    : `Chimney Service in ${page.name}`;
+  const bespoke = isRegion ? undefined : findSuburbCopy(page.name);
+
+  // A suburb with its own copy uses its own heading and first paragraph, so the
+  // search result matches what the page actually says.
+  const title =
+    bespoke?.heading ??
+    (isRegion
+      ? `Chimney Cleaning in ${page.name}`
+      : `Chimney Service in ${page.name}`);
+
+  const description = bespoke
+    ? bespoke.intro[0].slice(0, 155)
+    : isRegion
+      ? `Professional chimney cleaning, repairs and fireplace installation across ${page.name}. Flat-rate pricing, ${business.hours}.`
+      : `Chimney sweeping, repairs, safety checks and fireplace installation in ${page.name}, ${page.area.state}. Call ${business.phone} for a no-obligation quote.`;
 
   return {
     title,
-    description: isRegion
-      ? `Professional chimney cleaning, repairs and fireplace installation across ${page.name}. Flat-rate pricing, ${business.hours}.`
-      : `Chimney sweeping, repairs, safety checks and fireplace installation in ${page.name}, ${page.area.state}. Call ${business.phone} for a no-obligation quote.`,
+    description,
     alternates: { canonical: `/service-areas/${page.slug}` },
   };
 }
@@ -51,13 +65,25 @@ export default async function AreaPage({
   if (!page) notFound();
 
   const isRegion = page.kind === "region";
-  const lead = isRegion
-    ? fillArea(areaCopy.regionIntro, page.name)
-    : areaCopy.suburbIntro;
+
+  /*
+   * Suburbs listed in suburb-descriptions.ts get their own heading and their
+   * own paragraphs. Everything else falls back to the region template, which
+   * is why most of the 200-odd pages still read the same — that is intended,
+   * and the file is meant to grow.
+   */
+  const bespoke = isRegion ? undefined : findSuburbCopy(page.name);
+  const paragraphs = bespoke
+    ? bespoke.intro
+    : [
+        isRegion
+          ? fillArea(areaCopy.regionIntro, page.name)
+          : areaCopy.suburbIntro,
+      ];
 
   return (
     <>
-      <AreaHero page={page} />
+      <AreaHero page={page} heading={bespoke?.heading} />
 
       {/* A local sweep, without the wait */}
       <Section>
@@ -72,7 +98,14 @@ export default async function AreaPage({
             <div className="rule-classic mt-5 max-w-[7rem]">
               <span className="text-[0.6rem] leading-none">◆</span>
             </div>
-            <p className="mt-6 leading-relaxed text-ink-soft">{lead}</p>
+            {paragraphs.map((text, index) => (
+              <p
+                key={index}
+                className={`leading-relaxed text-ink-soft ${index === 0 ? "mt-6" : "mt-4"}`}
+              >
+                {text}
+              </p>
+            ))}
             <p className="mt-4 leading-relaxed text-ink-soft">
               {areaCopy.experience}
             </p>
@@ -131,8 +164,10 @@ export default async function AreaPage({
         </div>
       </Section>
 
+      <LocationMap page={page} isRegion={isRegion} />
+
       {/* Our services in {area} */}
-      <Section className="bg-sand-100">
+      <Section>
         <SectionHeading
           eyebrow="What we do"
           title={`Our services in ${page.name}`}
@@ -164,7 +199,7 @@ export default async function AreaPage({
       </Section>
 
       {/* Faults we fix around {area} */}
-      <Section>
+      <Section className="bg-sand-100">
         <SectionHeading
           eyebrow="Common problems"
           title={`Faults we fix around ${page.name}`}
@@ -187,7 +222,7 @@ export default async function AreaPage({
 
       {/* Region pages list their suburbs; suburb pages list their neighbours */}
       {isRegion ? (
-        <Section className="bg-sand-100">
+        <Section>
           <SectionHeading
             eyebrow="Suburbs we cover"
             title={`${page.area.suburbs.length} suburbs across ${page.name}`}
@@ -216,9 +251,87 @@ export default async function AreaPage({
   );
 }
 
+/* ------------------------------------------------------------- Location */
+
+/**
+ * Embedded map for the area, plus a "Get directions" link. Uses Google Maps'
+ * public embed URL (no API key needed) rather than the Maps JS/Embed API.
+ */
+function LocationMap({
+  page,
+  isRegion,
+}: {
+  page: AreaPage;
+  isRegion: boolean;
+}) {
+  return (
+    <Section className="bg-sand-100">
+      <SectionHeading
+        eyebrow="Find us"
+        title={`Where we work in ${page.name}`}
+        intro="Mobile service — no shopfront to visit. We come to you."
+      />
+      <div className="mt-14 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal className="overflow-hidden rounded-2xl border border-sand-300/70 shadow-soft">
+          <iframe
+            src={areaMapEmbedSrc(page)}
+            title={`Map showing ${areaMapQuery(page)}`}
+            className="h-80 w-full lg:h-full lg:min-h-[22rem]"
+            style={{ border: 0 }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </Reveal>
+
+        <Reveal
+          variant="pop"
+          delay={120}
+          className="flex h-full flex-col justify-between gap-6 rounded-2xl bg-sea-900 p-7"
+        >
+          <div>
+            <p className="eyebrow eyebrow-light">Location</p>
+            <p className="mt-4 flex items-start gap-2.5 font-display text-xl leading-snug text-white">
+              <PinIcon className="mt-1 size-5 shrink-0 text-ember-300" />
+              {isRegion
+                ? `${page.name}, ${page.area.stateLong}`
+                : `${page.name}, ${page.area.region}`}
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Button
+              href={areaMapDirectionsHref(page)}
+              target="_blank"
+              rel="noopener noreferrer"
+              tone="outline-light"
+              className="justify-center"
+            >
+              Get Directions
+            </Button>
+            <Button
+              href={business.phoneHref}
+              tone="ember"
+              className="justify-center"
+            >
+              <PhoneIcon className="size-4" />
+              {business.phone}
+            </Button>
+          </div>
+        </Reveal>
+      </div>
+    </Section>
+  );
+}
+
 /* ------------------------------------------------------------------ Hero */
 
-function AreaHero({ page }: { page: AreaPage }) {
+function AreaHero({
+  page,
+  heading,
+}: {
+  page: AreaPage;
+  /** Bespoke H1 from suburb-descriptions.ts, when the suburb has one. */
+  heading?: string;
+}) {
   const isRegion = page.kind === "region";
   return (
     <header className="relative overflow-hidden bg-sea-900">
@@ -259,9 +372,10 @@ function AreaHero({ page }: { page: AreaPage }) {
         <div className="hero-in">
           <p className="eyebrow eyebrow-light">{page.name}</p>
           <h1 className="mt-4 max-w-3xl text-4xl leading-[1.1] text-white md:text-[3.25rem]">
-            {isRegion
-              ? `Professional Chimney Cleaning in ${page.name}`
-              : `Chimney Service in ${page.name}, ${page.area.state}`}
+            {heading ??
+              (isRegion
+                ? `Professional Chimney Cleaning in ${page.name}`
+                : `Chimney Service in ${page.name}, ${page.area.state}`)}
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-sea-100">
             Sweeping, repairs and installations for {page.name} homes and
@@ -284,7 +398,7 @@ function NearbySuburbs({ page }: { page: AreaPage }) {
   if (neighbours.length === 0) return null;
 
   return (
-    <Section className="bg-sand-100">
+    <Section>
       <SectionHeading
         eyebrow="Nearby"
         title={`Also servicing ${page.area.region}`}
