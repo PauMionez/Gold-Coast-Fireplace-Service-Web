@@ -24,10 +24,6 @@ export const business = {
   jobsCompleted: 5000,
 } as const;
 
-/** Inline blurred preview for the home page hero photo. */
-export const heroBlurDataURL =
-  "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaACdACIJ56/3soTYWqAA/cznpXt2Sa9hIEc85CSeTEwDd23q1Tk/txPtEENuhN3rp/uqSyNiRc2oH+NesWsoqgWofCmB2SgIN5YX7SEx450AAAA=";
-
 /** Full-bleed fireplace photo behind the home page hero. */
 export const heroFireplace = {
   src: "/hero-fireplace.jpg",
@@ -161,8 +157,10 @@ export const testimonials = [
 ];
 
 /**
- * Job photos. Every one is a side-by-side before/after composite, so they must
- * never be cropped — half the comparison would be lost. All are 1920x1080.
+ * Job photos. Most are side-by-side before/after composites at 1920x1080,
+ * which must never be cropped — half the comparison would be lost — so every
+ * entry renders inside a 16:9 box with `object-contain`. The one on-the-job
+ * action shot is a different ratio and simply letterboxes in that same box.
  * Add a photo to /public/gallery and append an entry here to include it.
  */
 export const gallery: {
@@ -174,6 +172,15 @@ export const gallery: {
   /** 20px-wide inline preview, shown blurred until the real photo decodes. */
   blurDataURL: string;
 }[] = [
+  {
+    src: "/hero-chimney-sweep.jpg",
+    width: 2048,
+    height: 1271,
+    caption: "On the roof, sweeping a flue with rods",
+    alt: "Gold Coast Fireplace Services technician on a roof, sweeping a flue with rods",
+    blurDataURL:
+      "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaACdACIJ56/3soTYWqAA/cznpXt2Sa9hIEc85CSeTEwDd23q1Tk/txPtEENuhN3rp/uqSyNiRc2oH+NesWsoqgWofCmB2SgIN5YX7SEx450AAAA=",
+  },
   {
     src: "/gallery/cast-iron-insert-sweep.jpg",
     width: 1920,

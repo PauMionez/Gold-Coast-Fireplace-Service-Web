@@ -5,7 +5,6 @@ import {
   business,
   emailHref,
   gallery,
-  heroBlurDataURL,
   heroFireplace,
   serviceAreas,
   services,
@@ -83,8 +82,8 @@ function Hero() {
         className="pointer-events-none absolute -top-32 right-[-10rem] h-[34rem] w-[34rem] rounded-full bg-ember-400/20 blur-3xl"
       />
 
-      <div className="shell relative grid items-center gap-14 pt-16 pb-28 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-20 lg:pt-24 lg:pb-36">
-        <div className="hero-in">
+      <div className="shell relative pt-16 pb-28 lg:pt-24 lg:pb-36">
+        <div className="hero-in max-w-3xl">
           <p className="eyebrow eyebrow-light">
             Gold Coast • Tweed • Hinterland
           </p>
@@ -154,28 +153,6 @@ function Hero() {
               </li>
             </ul>
           </div>
-        </div>
-
-        {/*
-          Full photo, uncropped — the image sets its own height rather than
-          being forced into a fixed ratio.
-        */}
-        <div className="anim-float relative">
-          <Image
-            src="/hero-chimney-sweep.jpg"
-            alt="Gold Coast Fireplace Services technician on a roof, sweeping a flue with rods"
-            width={2048}
-            height={1271}
-            /*
-             * Eager, not preloaded — the background behind it is the LCP
-             * element and already takes the single preload slot.
-             */
-            loading="eager"
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            placeholder="blur"
-            blurDataURL={heroBlurDataURL}
-            className="h-auto w-full rounded-3xl border border-white/60 shadow-[0_24px_48px_rgba(15,44,56,0.18)]"
-          />
         </div>
       </div>
 
