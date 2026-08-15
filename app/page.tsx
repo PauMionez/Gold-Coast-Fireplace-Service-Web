@@ -435,7 +435,6 @@ function Gallery() {
     <Section className="bg-sand-100">
       <SectionHeading
         eyebrow="Our work"
-        title="A Look at Recent Jobs"
         intro="Before and after from sweeps, repairs and installations around the Coast."
       />
       {/*

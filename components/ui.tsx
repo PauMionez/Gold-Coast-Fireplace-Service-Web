@@ -81,7 +81,8 @@ export function SectionHeading({
   light = false,
 }: {
   eyebrow?: string;
-  title: string;
+  /** Omit to render the section without an <h2> — see the home page gallery. */
+  title?: string;
   intro?: string;
   align?: "center" | "left";
   light?: boolean;
@@ -94,11 +95,13 @@ export function SectionHeading({
       {eyebrow ? (
         <p className={`eyebrow ${light ? "eyebrow-light" : ""}`}>{eyebrow}</p>
       ) : null}
-      <h2
-        className={`mt-3 text-3xl leading-tight md:text-[2.6rem] ${light ? "text-white" : ""}`}
-      >
-        {title}
-      </h2>
+      {title ? (
+        <h2
+          className={`mt-3 text-3xl leading-tight md:text-[2.6rem] ${light ? "text-white" : ""}`}
+        >
+          {title}
+        </h2>
+      ) : null}
       <div
         className={`rule-classic mt-5 ${isCentred ? "mx-auto max-w-[7rem]" : "max-w-[7rem]"} ${light ? "text-white/35" : ""}`}
       >
